@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT UM MTs Nurul Huda</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f2027,#2c5364);
+  color: white;
+  margin: 0;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  background: #00c6ff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.card {
+  background: rgba(255,255,255,0.1);
+  padding: 15px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+.timer {
+  font-size: 20px;
+  color: yellow;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>CBT Ujian Madrasah</h2>
+<h3>MTs Nurul Huda Pagedongan</h3>
+
+<div id="login">
+<input type="text" id="nama" placeholder="Nama Lengkap">
+<input type="text" id="no" placeholder="Nomor Peserta">
+<button onclick="login()">MASUK</button>
+</div>
+
+<div id="ujian" style="display:none;">
+<h3 id="mapel"></h3>
+<div class="timer" id="timer"></div>
+
+<div id="soal"></div>
+
+<button onclick="kirim()">Kirim Jawaban</button>
+</div>
+
+<div id="hasil" style="display:none;">
+<h2>Nilai Anda</h2>
+<h1 id="nilai"></h1>
+</div>
+
+</div>
+
+<script>
+
+// DATA PESERTA (contoh sebagian, bisa ditambah)
+let peserta = {
+"0001":"Aina Uilda Zahran",
+"0002":"Alda Nihyatul Arifah",
+"0003":"Anugrah Raditia Alfaris",
+"0004":"Ayuni Nur Rohmah",
+"0005":"Eliza Nur Khaela Aprilia"
+};
+
+// CEK LOGIN
+function login(){
+  let nama = document.getElementById("nama").value;
+  let no = document.getElementById("no").value;
+
+  if(peserta[no] && peserta[no] === nama){
+    document.getElementById("login").style.display="none";
+    document.getElementById("ujian").style.display="block";
+    mulaiUjian();
+  } else {
+    alert("Data tidak ditemukan!");
+  }
+}
+
+// CEK WAKTU MAPEL
+function mulaiUjian(){
+  let sekarang = new Date();
+  let jam = sekarang.getHours() + ":" + sekarang.getMinutes();
+
+  let mulai1 = "07:30";
+  let selesai1 = "09:00";
+
+  let mulai2 = "09:30";
+  let selesai2 = "11:00";
+
+  if(jam >= mulai1 && jam <= selesai1){
+    tampilSoal("Bahasa Indonesia");
+  } else if(jam >= mulai2 && jam <= selesai2){
+    tampilSoal("Al-Qur'an Hadits");
+  } else {
+    alert("Belum waktunya ujian!");
+  }
+}
+
+// SOAL
+function tampilSoal(mapel){
+  document.getElementById("mapel").innerText = mapel;
+
+  let soalHTML = `
+  <div class="card">
+  <p>1. Ibu kota Indonesia adalah?</p>
+  <input type="radio" name="s1" value="0"> Bandung<br>
+  <input type="radio" name="s1" value="1"> Jakarta<br>
+  <input type="radio" name="s1" value="0"> Surabaya
+  </div>
+
+  <div class="card">
+  <p>2. 2 + 2 = ?</p>
+  <input type="radio" name="s2" value="0"> 3<br>
+  <input type="radio" name="s2" value="1"> 4<br>
+  <input type="radio" name="s2" value="0"> 5
+  </div>
+  `;
+
+  document.getElementById("soal").innerHTML = soalHTML;
+
+  startTimer(90); // menit
+}
+
+// TIMER
+function startTimer(menit){
+  let waktu = menit * 60;
+
+  setInterval(()=>{
+    let m = Math.floor(waktu/60);
+    let s = waktu%60;
+
+    document.getElementById("timer").innerText =
+      m + ":" + (s<10?"0":"") + s;
+
+    waktu--;
+    if(waktu < 0){
+      kirim();
+    }
+  },1000);
+}
+
+// HITUNG NILAI
+function kirim(){
+  let nilai = 0;
+
+  let s1 = document.querySelector('input[name="s1"]:checked');
+  let s2 = document.querySelector('input[name="s2"]:checked');
+
+  if(s1) nilai += parseInt(s1.value);
+  if(s2) nilai += parseInt(s2.value);
+
+  nilai = (nilai/2)*100;
+
+  document.getElementById("ujian").style.display="none";
+  document.getElementById("hasil").style.display="block";
+  document.getElementById("nilai").innerText = nilai;
+}
+
+// ANTI PINDAH TAB
+document.addEventListener("visibilitychange", function() {
+  if(document.hidden){
+    alert("Dilarang pindah tab!");
+  }
+});
+
+</script>
+
+</body>
+</html>
